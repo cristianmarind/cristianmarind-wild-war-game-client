@@ -8,7 +8,9 @@ const store = new Vuex.Store({
     state: {
       playerId: '',
       serverId: -1,
-      host: '0.0.0.0:3000',
+      host: (typeof window !== 'undefined' && window.location && window.location.hostname)
+        ? `${window.location.hostname}:3000`
+        : 'localhost:3000',
       isDownloaded: false
     },
     getters: {

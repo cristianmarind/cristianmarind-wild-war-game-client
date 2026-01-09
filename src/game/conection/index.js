@@ -8,7 +8,7 @@ let socket
 export default {
     startConnection(){
         console.log("startConnection");
-        socket = io(store.getters.host, {
+        socket = io(`http://${store.getters.host}`, {
             query: `playerId=${store.getters.playerId}`
         })
         
@@ -30,24 +30,12 @@ export default {
                 EventBus.$emit('playerDisconnect', data);
             });
 
-            socket.on(`refreshStars-server-${data.serverId}`, (data) => {
-                EventBus.$emit('refreshStars', data);
-            });
-
-            socket.on(`collectAllStars-server-${data.serverId}`, (data) => {
-                EventBus.$emit('collectAllStars', data);
-            });
-            
-            socket.on(`refreshPlayer-server-${data.serverId}`, (data) => {
-                EventBus.$emit('refreshPlayer', data);
-            });
-
             socket.on(`refreshPositionPlayer-server-${data.serverId}`, (data) => {
                 EventBus.$emit('refreshPositionPlayer', data);
             });
 
-            socket.on(`loserPlayer-server-${data.serverId}`, (data) => {
-                EventBus.$emit('loserPlayer', data);
+            socket.on(`mapUpdate-server-${data.serverId}`, (data) => {
+                EventBus.$emit('mapUpdate', data);
             });
         });
     },
@@ -69,14 +57,6 @@ export default {
     emitStopPlayerToUp(playerId, serverId){
         socket.emit(`emitStopPlayerToUp-server-${serverId}`, playerId);
     },
-    emitCollectStar(serverId, positionXStar){
-        socket.emit(`emitCollectStar-server-${serverId}`, {
-            positionXStar
-        });
-    },
-    emitCollectAllStars(serverId){
-        socket.emit(`emitCollectAllStars-server-${serverId}`);
-    },
     emitMyPosition(playerId, serverId, posX, posY){
         socket.emit(`emitMyPosition-server-${serverId}`, {
             playerId,
@@ -84,8 +64,11 @@ export default {
             posY
         });
     },
-    emitLoserPlayer(playerId, serverId){
-        socket.emit(`emitLoserPlayer-server-${serverId}`, playerId);
+    emitMapAddTile(serverId, gx, gy){
+        socket.emit(`mapAddTile-server-${serverId}`, { gx, gy });
+    },
+    emitMapRemoveTile(serverId, gx, gy){
+        socket.emit(`mapRemoveTile-server-${serverId}`, { gx, gy });
     },
     selectServer(){
         console.log(store.getters.serverId);
